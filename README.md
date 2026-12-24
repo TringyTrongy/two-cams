@@ -19,11 +19,12 @@ A third, small disc lifts the pen between strokes.
 
 ## Take it with you
 
-"Save the drawings" gives you an SVG of every part at full size in millimetres: three discs, two levers and the rod, with holes.
+"Save the drawings" gives you an SVG at full size in millimetres: three discs, two levers, the rods, two rollers and a base plate with its holes in place. Not in it: screws, the spring, a holder for the card, and whatever carries the bumps of the lifting disc to the pen.
 
 ## Limits
 
 - Nobody has built this. If you do, please show me.
+- The red lifting disc is drawn but not simulated. The pen goes up when the plan says so.
 - It would probably jam. At the steepest places the edge pushes about 70° away from the way the lever wants to move. A real machine would need gentler slopes, so bigger discs, smaller writing or fewer letters.
 - I did not check whether plates and screws bump into each other, how strong anything is, or how stiff the spring must be. Wobble and friction are left out.
 - Letters are Latin only. For any other script, sign the card.
@@ -32,7 +33,7 @@ A third, small disc lifts the pen between strokes.
 
 ## Tests
 
-`npm test` runs 11 checks. Among them: thin rollers write six different names to within a tenth of a millimetre on average, fat rollers always do worse, no roller is ever inside the metal and each one touches it, and the drawing has every part.
+`npm test` runs 12 checks. Among them: thin rollers write six different names to within a tenth of a millimetre on average, fat rollers always do worse, no roller is ever inside the metal and each one touches it, for several names and roller sizes, and the drawing has the parts it says it has. The first published version cut the discs wrong where a roller doubles back, and left square tabs on them. A review caught it, and there is a test for it now.
 
 ## The people who did build one
 

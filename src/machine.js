@@ -1,6 +1,6 @@
 /** From a name to two discs of metal and back again. Millimetres and radians, y upwards. */
 import { LETTERS } from './letters.js';
-export const N = 2400, SHOULDER = 55, ARM = 105, FOREARM = 125, TAIL = 114, SHAFT = [0, -110], CARD = { x: 0, y: 165, w: 106, h: 42 }, PARK = [0, 118];
+export const N = 2400, SHOULDER = 55, ARM = 105, FOREARM = 125, TAIL = 114, HOOK = 62, SHAFT = [0, -110], CARD = { x: 0, y: 165, w: 106, h: 42 }, PARK = [0, 118];
 const TAU = Math.PI * 2, hyp = Math.hypot;
 
 /** Pen strokes for a name, sized to the card. Strokes that meet are joined, so the pen stays down. */
@@ -37,22 +37,22 @@ const spin = ([x, y], t) => { const c = Math.cos(t), s = Math.sin(t); return [x 
 export function cut(angles, side, small, r) {
   // bend the tail so that the roller never comes nearer than small
   const near = (bend) => { let m = Infinity; for (let i = 0; i < N; i += 4) { const p = roller(angles[i], bend, side); m = Math.min(m, hyp(p[0], p[1] - SHAFT[1])); } return m; };
-  const down = -Math.PI / 2 - angles.reduce((s, a) => s + a, 0) / N; let lo = down - side * 0.35, hi = down + side * 1.1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (near(m) < small) lo = m; else hi = m; } const bend = (lo + hi) / 2;
+  const down = -Math.PI / 2 - angles.reduce((s, a) => s + a, 0) / N; let lo = down - side * 0.35, hi = down + side * 1.4; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (near(m) < small) lo = m; else hi = m; } const bend = (lo + hi) / 2;
   const track = angles.map((a, i) => { const p = roller(a, bend, side); return spin([p[0], p[1] - SHAFT[1]], -i / N * TAU); }), cell = new Map(), key = (x, y) => Math.floor(x / 8) * 4096 + Math.floor(y / 8), put = (m, p) => { const k = key(p[0], p[1]); (m.get(k) ?? m.set(k, []).get(k)).push(p); }; track.forEach((p) => put(cell, p));
   const least = (m, x, y, stop = 0) => { let b = Infinity; const R = Math.ceil(r / 8) + 1, cx = Math.floor(x / 8), cy = Math.floor(y / 8); for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const p of m.get((cx + i) * 4096 + cy + j) ?? []) { const d = hyp(p[0] - x, p[1] - y); if (d < b) { b = d; if (b < stop) return b; } } return b; };
   // the cutter is as wide as the roller: metal stays only where no pass of it reaches
-  const edge = []; let steep = 0; track.forEach((p, i) => { const a = track[(i + N - 1) % N], b = track[(i + 1) % N], tx = b[0] - a[0], ty = b[1] - a[1], l = hyp(tx, ty) || 1, n = [-ty / l, tx / l], s = n[0] * p[0] + n[1] * p[1] > 0 ? -1 : 1, q = [p[0] + s * n[0] * r, p[1] + s * n[1] * r], u = spin([-Math.sin(angles[i] + bend), Math.cos(angles[i] + bend)], -i / N * TAU); steep = Math.max(steep, Math.acos(Math.min(1, Math.abs(n[0] * u[0] + n[1] * u[1])))); if (least(cell, q[0], q[1], r - 0.02) >= r - 0.02) edge.push(q); });
+  const edge = [], when = []; let steep = 0; track.forEach((p, i) => { const a = track[(i + N - 1) % N], b = track[(i + 1) % N], tx = b[0] - a[0], ty = b[1] - a[1], l = hyp(tx, ty) || 1, n = [-ty / l, tx / l], q = [p[0] - n[0] * r, p[1] - n[1] * r], u = spin([-Math.sin(angles[i] + bend), Math.cos(angles[i] + bend)], -i / N * TAU); steep = Math.max(steep, Math.acos(Math.min(1, Math.abs(n[0] * u[0] + n[1] * u[1])))); if (least(cell, q[0], q[1], r - 0.02) >= r - 0.02) { edge.push(q); when.push(i); } });
   const metal = new Map(); edge.forEach((p) => put(metal, p));
   // now let the real roller ride the real edge
   const ride = angles.map((a, i) => { const gap = (t) => { const p = roller(t, bend, side), q = spin([p[0], p[1] - SHAFT[1]], -i / N * TAU); return least(metal, q[0], q[1], r) - r; }; const inward = -side; let k = 0; if (gap(a) < -0.03) return a; const st = 0.0025; while (k < 160 && gap(a + inward * (k + 1) * st) >= 0) k++; let l = k * st, h = (k + 1) * st; for (let j = 0; j < 7; j++) { const m = (l + h) / 2; if (gap(a + inward * m) >= 0) l = m; else h = m; } return a + inward * l; });
-  return { bend, track, edge, ride, steep: steep * 180 / Math.PI, wide: 2 * Math.max(...edge.map((p) => hyp(p[0], p[1]))) };
+  return { bend, edge, when, ride, steep: steep * 180 / Math.PI, wide: 2 * Math.max(...edge.map((p) => hyp(p[0], p[1]))) };
 }
 
 /** The whole machine for some strokes. */
 export function build(strokes, { small = 62, r = 4 } = {}) {
-  const p = plan(strokes); if (!p) return null; const want = [-1, 1].map((s) => p.xy.map((q) => reach(q, s))), cams = [cut(want[0], -1, small, r), cut(want[1], 1, small, r)], real = p.xy.map((_, i) => pen(cams[0].ride[i], cams[1].ride[i])); let worst = 0, sum = 0, n = 0;
-  real.forEach((q, i) => { if (p.z[i]) return; const d = hyp(q[0] - p.xy[i][0], q[1] - p.xy[i][1]); worst = Math.max(worst, d); sum += d; n++; });
-  return { ...p, cams, real, r, worst, mean: sum / n, steep: Math.max(cams[0].steep, cams[1].steep), wide: Math.max(cams[0].wide, cams[1].wide), hops: strokes.length };
+  const p = plan(strokes); if (!p) return null; const want = [-1, 1].map((s) => p.xy.map((q) => reach(q, s))), cams = [cut(want[0], -1, small, r), cut(want[1], 1, small, r)], real = p.xy.map((_, i) => pen(cams[0].ride[i], cams[1].ride[i])); let worst = 0, sum = 0, n = 0, worstAt = 0;
+  real.forEach((q, i) => { if (p.z[i]) return; const d = hyp(q[0] - p.xy[i][0], q[1] - p.xy[i][1]); if (d > worst) { worst = d; worstAt = i; } sum += d; n++; });
+  return { ...p, cams, real, r, worst, worstAt, mean: sum / n, steep: Math.max(cams[0].steep, cams[1].steep), wide: Math.max(cams[0].wide, cams[1].wide), hops: strokes.length };
 }
 /** The third, small disc: a bump for every hop. */
 export const lifter = (z) => z.map((v, i) => { const t = -i / N * TAU, R = 17 + 5 * v; return [Math.cos(t) * R, Math.sin(t) * R]; });

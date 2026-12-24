@@ -11,10 +11,10 @@
 <div class="side">
 <form id="form"><label for="name">Name to write</label><input id="name" maxlength="28" autocomplete="off" spellcheck="false" enterkeyhint="done">
 <div class="row"><button type="button" id="run">Stop</button><button type="button" id="sign">Sign it yourself</button><button type="button" id="done" class="main" hidden>Cut the discs</button><button type="button" id="clear" hidden>Clear</button><button type="button" id="back" hidden>Cancel</button></div></form>
-<p id="say" role="status"></p>
+<p id="say" role="status"></p><p id="heard" class="sr" role="status"></p>
 <label class="slide" for="by"><span>Turn it by hand</span><input id="by" type="range" min="0" max="1000" value="0"></label>
 <label class="slide" for="roller"><span>Rollers <b id="rollerv">8 mm</b></span><input id="roller" type="range" min="4" max="28" step="2" value="8"></label>
-<label class="slide" for="size"><span>Smallest radius <b id="sizev">62 mm</b></span><input id="size" type="range" min="45" max="90" step="1" value="62"></label>
+<label class="slide" for="size"><span>Closest to shaft <b id="sizev">62 mm</b></span><input id="size" type="range" min="45" max="90" step="1" value="62"></label>
 <label class="tick" for="want"><input id="want" type="checkbox"> Show where the pen should have gone</label>
 <p class="verdict"><strong id="verdict"></strong> The pen is off by <b id="mean"></b> on average, and by <b id="worst"></b> at the worst place.</p>
 <button type="button" id="take" class="main">Save the drawings</button>
@@ -24,12 +24,13 @@
 <h2>How a name fits in a disc</h2>
 <p>The pen sits where two rods meet. Point both levers the right way and you can put it anywhere on the card. So every spot on every letter turns into two angles, one for the blue lever and one for the brass one.</p>
 <p>Each lever has a roller that rides on the edge of its own disc. Where the edge is far from the middle, the lever swings out. Where it dips, the spring pulls the lever back in. All I have to do is go round the disc once and cut it exactly as far from the middle as the lever needs at that moment.</p>
-<p>The small red disc in the middle has a bump for every time the pen leaves the paper, and one more for coming back from its resting place. This one has <b id="lifts"></b>.</p>
+<p>The white line on each disc is the part of the edge that has been read so far. The dots show where the rollers touch: red while the pen is writing, grey while it is lifted.</p>
+<p>The small red disc in the middle has a bump for every time the pen leaves the paper, and one more for coming back from its resting place. I only drew that one. The lifting itself follows the plan, not the metal. This one has <b id="lifts"></b>.</p>
 <h2>Why the rollers matter</h2>
 <p>A roller cannot get into a corner tighter than itself. Make the rollers fatter and the letters go soft, and then they go wrong. The ink on the card is not the name I asked for. It is where the pen ends up after the discs have been cut and the rollers have been pushed against them.</p>
 <h2>Could you build it?</h2>
 <p>Nobody has, and this one would probably jam. The bigger disc is <b id="wide"></b> across, and at its steepest the edge pushes <b id="steep"></b> away from the way its lever wants to move. That is a lot. A real machine would need gentler slopes, so bigger discs, smaller writing or fewer letters. I also have not checked whether the plates bump into each other, or how strong they are.</p>
-<p>The drawings are full size if you want to try it in card or acrylic. If you do, please show me.</p>
+<p>The drawings are full size if you want to try it in card or acrylic. You get the three discs, the levers, the rods, two rollers and a base plate with the holes in the right places. You would still have to work out the screws, the spring, a holder for the card, and something that carries the bumps of the red disc up to the pen. If you do, please show me.</p>
 <h2>The people who did</h2>
 <p>In the early 1770s the Jaquet-Droz workshop in Switzerland built a boy who writes with a goose feather. He can be set to write any text of up to 40 letters, his eyes follow the words, and he still works. Around 1800 Henri Maillardet built a machine that draws pictures and writes poems, all stored in brass cams. It turned up in pieces in Philadelphia in 1928 and has been restored since.</p>
 <p>Read more on Wikipedia about <a href="https://en.wikipedia.org/wiki/Jaquet-Droz_automata">the writer</a> and <a href="https://en.wikipedia.org/wiki/Maillardet%27s_automaton">Maillardet’s automaton</a>.</p>
